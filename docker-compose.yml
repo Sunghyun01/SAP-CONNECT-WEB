@@ -1,0 +1,10 @@
+services:
+  app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sap-integration-console
+    ports:
+      - "8080:8080"
+    extra_hosts:
+      - "vhcala4hci:host-gateway"
