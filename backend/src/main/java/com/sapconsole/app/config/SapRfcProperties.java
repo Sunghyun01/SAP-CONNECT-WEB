@@ -14,18 +14,4 @@ public record SapRfcProperties(
         String poolCapacity,
         String peakLimit
 ) {
-    public SapRfcProperties {
-        if (destinationName == null || destinationName.isBlank()) {
-            destinationName = "A4H_LOCAL";
-        }
-        if (lang == null || lang.isBlank()) {
-            lang = "EN";
-        }
-        if (poolCapacity == null || poolCapacity.isBlank()) {
-            poolCapacity = "3";
-        }
-        if (peakLimit == null || peakLimit.isBlank()) {
-            peakLimit = "10";
-        }
-    }
 }

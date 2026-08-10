@@ -16,6 +16,10 @@ public class RfcTestService {
     }
 
     public Map<String, Object> call(RfcCallRequest request) {
-        return sapRfcClient.call(request);
-    }
+    return sapRfcClient.callFunction(
+            request.functionName(),
+            request.importParams(),
+            request.outputTableNames()
+    );
+}
 }

@@ -231,9 +231,21 @@ $(function () {
             return;
         }
 
+        const outputTableText = $('#outputTableNames').val() || '';
+
+        const outputTableNames = outputTableText
+            .split(',')
+            .map(function (name) {
+                return name.trim();
+            })
+            .filter(function (name) {
+                return name.length > 0;
+            });
+
         const body = {
             functionName: $('#functionName').val(),
-            importParams: importParams
+            importParams: importParams,
+            outputTableNames: outputTableNames
         };
 
         apiPost('/api/rfc/call', body, 'RFC CALL');
