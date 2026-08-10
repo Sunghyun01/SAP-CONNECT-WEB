@@ -142,3 +142,36 @@ button.success {
         align-items: flex-start;
     }
 }
+
+.result-section {
+    margin-top: 24px;
+}
+
+.result-box {
+    min-height: 280px;
+    max-height: 520px;
+    overflow: auto;
+
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid #2d3748;
+
+    background: #111827;
+    color: #e5e7eb;
+
+    font-family: Consolas, Monaco, 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.result-box.is-error {
+    border-color: #ef4444;
+    color: #fecaca;
+}
+
+.result-box.is-success {
+    border-color: #22c55e;
+}
