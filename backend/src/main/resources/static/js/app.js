@@ -137,7 +137,7 @@ function handleError(xhr) {
     }, true);
 }
 
-function apiGet(url, title) {
+function apiGet(url, title, onSuccess) {
     printLoading(title);
 
     $.ajax({
@@ -145,6 +145,10 @@ function apiGet(url, title) {
         method: 'GET',
         success: function (response) {
             showResult(response, false);
+
+            if (typeof onSuccess === 'function') {
+                onSuccess(response);
+            }
         },
         error: handleError
     });
@@ -163,6 +167,24 @@ function apiPost(url, body, title) {
         },
         error: handleError
     });
+}
+
+function fillOutputTableNames(response) {
+    if (!response || !response.data || !Array.isArray(response.data.tables)) {
+        return;
+    }
+
+    const tableNames = response.data.tables
+        .map(function (table) {
+            return table.name;
+        })
+        .filter(function (name) {
+            return !!name;
+        });
+
+    if (tableNames.length > 0) {
+        $('#outputTableNames').val(tableNames.join(', '));
+    }
 }
 
 $(function () {
@@ -255,5 +277,25 @@ $(function () {
         $('#result')
             .removeClass('is-success is-error')
             .text('Ready.');
+    });
+
+    $('#btnRfcMetadata').on('click', function () {
+        const functionName = $('#functionName').val();
+
+        if (!functionName) {
+            showResult({
+                success: false,
+                message: 'Function Name을 입력하세요.'
+            }, true);
+            return;
+        }
+
+        apiGet(
+            '/api/rfc/metadata/' + encodeURIComponent(functionName),
+            'RFC Metadata 조회',
+            function (response) {
+                fillOutputTableNames(response);
+            }
+        );
     });
 });

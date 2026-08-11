@@ -21,4 +21,9 @@ public class RfcTestController {
     public ApiResponse<Map<String, Object>> call(@RequestBody RfcCallRequest request) {
         return ApiResponse.ok(rfcTestService.call(request));
     }
+
+    @GetMapping("/metadata/{functionName}")
+    public ApiResponse<Map<String, Object>> getMetadata(@PathVariable String functionName) {
+        return ApiResponse.ok(rfcTestService.getMetadata(functionName));
+    }
 }

@@ -20,6 +20,7 @@ import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+
 @Component
 public class SapRfcClient {
 
@@ -94,6 +95,106 @@ public class SapRfcClient {
         } catch (Exception e) {
             throw new RuntimeException("SAP RFC call failed: " + e.getMessage(), e);
         }
+    }
+
+    public Map<String, Object> getFunctionMetadata(String functionName) {
+        try {
+            JCoDestination destination = JCoDestinationManager.getDestination(
+                    rfcProperties.destinationName()
+            );
+
+            JCoFunction function = destination
+                    .getRepository()
+                    .getFunction(functionName);
+
+            if (function == null) {
+                throw new RuntimeException("RFC Function not found: " + functionName);
+            }
+
+            Map<String, Object> result = new LinkedHashMap<>();
+
+            result.put("functionName", functionName);
+            result.put("destinationName", rfcProperties.destinationName());
+            result.put("imports", readParameterMetadata(function.getImportParameterList()));
+            result.put("exports", readParameterMetadata(function.getExportParameterList()));
+            result.put("tables", readTableMetadata(function.getTableParameterList()));
+
+            return result;
+
+        } catch (Exception e) {
+            throw new RuntimeException("SAP RFC metadata lookup failed: " + e.getMessage(), e);
+        }
+    }
+
+    private List<Map<String, Object>> readParameterMetadata(JCoParameterList parameterList) {
+        List<Map<String, Object>> parameters = new ArrayList<>();
+
+        if (parameterList == null) {
+            return parameters;
+        }
+
+        for (JCoField field : parameterList) {
+            Map<String, Object> parameter = new LinkedHashMap<>();
+
+            parameter.put("name", field.getName());
+            parameter.put("type", field.getTypeAsString());
+            parameter.put("length", field.getLength());
+            parameter.put("decimals", field.getDecimals());
+
+            parameters.add(parameter);
+        }
+
+        return parameters;
+    }
+    
+    private List<Map<String, Object>> readTableMetadata(JCoParameterList tableParameterList) {
+        List<Map<String, Object>> tables = new ArrayList<>();
+
+        if (tableParameterList == null) {
+            return tables;
+        }
+
+        for (JCoField tableField : tableParameterList) {
+            String tableName = tableField.getName();
+
+            Map<String, Object> tableInfo = new LinkedHashMap<>();
+
+            tableInfo.put("name", tableName);
+            tableInfo.put("type", tableField.getTypeAsString());
+
+            try {
+                JCoTable table = tableParameterList.getTable(tableName);
+                tableInfo.put("fields", readTableFieldMetadata(table));
+            } catch (Exception e) {
+                tableInfo.put("fields", List.of());
+                tableInfo.put("error", e.getMessage());
+            }
+
+            tables.add(tableInfo);
+        }
+
+        return tables;
+    }
+
+    private List<Map<String, Object>> readTableFieldMetadata(JCoTable table) {
+        List<Map<String, Object>> fields = new ArrayList<>();
+
+        if (table == null) {
+            return fields;
+        }
+
+        for (JCoField field : table) {
+            Map<String, Object> fieldInfo = new LinkedHashMap<>();
+
+            fieldInfo.put("name", field.getName());
+            fieldInfo.put("type", field.getTypeAsString());
+            fieldInfo.put("length", field.getLength());
+            fieldInfo.put("decimals", field.getDecimals());
+
+            fields.add(fieldInfo);
+        }
+
+        return fields;
     }
 
     private void setImportParameters(JCoFunction function, Map<String, Object> importParams) {

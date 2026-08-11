@@ -16,10 +16,14 @@ public class RfcTestService {
     }
 
     public Map<String, Object> call(RfcCallRequest request) {
-    return sapRfcClient.callFunction(
-            request.functionName(),
-            request.importParams(),
-            request.outputTableNames()
-    );
-}
+        return sapRfcClient.callFunction(
+                request.functionName(),
+                request.importParams(),
+                request.outputTableNames()
+        );
+    }
+
+    public Map<String, Object> getMetadata(String functionName) {
+        return sapRfcClient.getFunctionMetadata(functionName);
+    }
 }
