@@ -13,4 +13,4 @@ backend/libs/sapjco3.dll
 backend/libs/libsapjco3.so
 
 # Connection
-backend/src/main/resources/application.yml
+*.yml
